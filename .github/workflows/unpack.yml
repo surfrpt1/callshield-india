@@ -1,0 +1,33 @@
+name: Unpack CallShield Source
+
+on:
+  push:
+    paths:
+      - ".github/workflows/unpack.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Extract callshield-source.zip and clean up
+        run: |
+          test -f callshield-source.zip
+          unzip -o callshield-source.zip
+          rm -f callshield-source.zip .github/workflows/unpack.yml
+
+      - name: Commit and push unpacked project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: initial production MVP of CallShield India PWA and FastAPI backend"
+          git push origin main
