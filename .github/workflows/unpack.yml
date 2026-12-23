@@ -18,11 +18,11 @@ jobs:
         with:
           ref: main
 
-      - name: Extract callshield-source.zip and clean up
+      - name: Extract callshield-source.zip (excluding workflows)
         run: |
           test -f callshield-source.zip
-          unzip -o callshield-source.zip
-          rm -f callshield-source.zip .github/workflows/unpack.yml
+          unzip -o callshield-source.zip -x ".github/workflows/*"
+          rm -f callshield-source.zip 
 
       - name: Commit and push unpacked project
         run: |
