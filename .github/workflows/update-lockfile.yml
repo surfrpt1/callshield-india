@@ -1,1 +1,36 @@
+name: Update frontend lockfile
 
+on:
+  push:
+    paths:
+      - ".github/workflows/update-lockfile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-lock:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Regenerate package-lock.json and verify tests + build
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+          npm run build
+      - name: Commit updated package-lock.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git diff --cached --quiet || git commit -m "chore(deps): regenerate frontend/package-lock.json for security fixes"
+          git push origin main
